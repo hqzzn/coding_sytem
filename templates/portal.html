@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="運命を占う「星の託宣」と、宇宙をテーマにした記憶力ゲーム「天体の記憶」へのゲートウェイ。">
+    <title>アストロ・ゲートウェイ - 運命と天体のポータル</title>
+    <!-- Google Fonts: Cinzel & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Specific portal style overrides */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .portal-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .portal-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .portal-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-active);
+            box-shadow: 0 12px 40px rgba(168, 85, 247, 0.25);
+            background: var(--bg-card-hover);
+        }
+
+        .portal-card:hover::before {
+            opacity: 1;
+        }
+
+        .portal-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            transition: var(--transition-smooth);
+        }
+
+        .portal-card:hover .portal-icon {
+            transform: scale(1.15) rotate(5deg);
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .portal-title {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            letter-spacing: 2px;
+            color: var(--text-main);
+        }
+
+        .portal-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .portal-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.8rem 1.8rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: var(--transition-smooth);
+            width: 100%;
+        }
+
+        .portal-card:hover .portal-btn {
+            background: var(--primary);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-overlay"></div>
+    <div class="nebula-overlay"></div>
+
+    <main class="app-container" style="max-width: 800px;">
+        <header class="app-header">
+            <div class="header-logo" aria-hidden="true">✦</div>
+            <h1 class="app-title">ASTRO GATEWAY</h1>
+            <p class="app-subtitle">運命を占う、あるいは星々の記憶を呼び覚ます</p>
+        </header>
+
+        <div class="portal-grid">
+            <!-- Fortune App Gateway Card -->
+            <a href="/fortune" class="card portal-card">
+                <div>
+                    <div class="portal-icon">🔮</div>
+                    <h2 class="portal-title">星の託宣</h2>
+                    <p class="portal-desc">
+                        あなた自身の生誕時の星の配置と今日の天空の動きを交差させ、今日の運勢、恋愛運、仕事運、金運を詳細に鑑定します。
+                    </p>
+                </div>
+                <div class="portal-btn">運勢を占う ✦</div>
+            </a>
+
+            <!-- Mini Game Gateway Card -->
+            <a href="/game" class="card portal-card">
+                <div>
+                    <div class="portal-icon">🪐</div>
+                    <h2 class="portal-title">天体の記憶</h2>
+                    <p class="portal-desc">
+                        太陽、月、流星、星雲など、神秘的な宇宙のシンボルを揃えるペアマッチングゲーム。あなたの記憶力と直感力を測定します。
+                    </p>
+                </div>
+                <div class="portal-btn">宇宙を探索する ✦</div>
+            </a>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>© 2026 Oracle of Destiny & Cosmic Memory. Created for inner harmony.</p>
+    </footer>
+</body>
+</html>

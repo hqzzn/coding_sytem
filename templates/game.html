@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="神秘的な宇宙のシンボルを揃えるペアマッチングゲーム「天体の記憶」。記憶力と直感力を試そう。">
+    <title>天体の記憶 - 宇宙のペアマッチゲーム</title>
+    <!-- Google Fonts: Cinzel & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Specific game styling overrides */
+        .game-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .game-status-bar {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-family: var(--font-serif);
+        }
+
+        .status-val {
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        .player-name-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .player-name-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            color: #fff;
+            font-size: 0.85rem;
+            width: 120px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .player-name-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        /* Card grid */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+            perspective: 1000px;
+        }
+
+        @media (max-width: 480px) {
+            .game-grid {
+                gap: 0.6rem;
+            }
+        }
+
+        .game-card-wrapper {
+            aspect-ratio: 3/4;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .game-card-wrapper.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .game-card-front, .game-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: var(--transition-smooth);
+        }
+
+        .game-card-front {
+            background: radial-gradient(circle, hsla(240, 25%, 16%, 0.9) 0%, hsla(240, 25%, 10%, 0.9) 100%);
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+        }
+
+        .game-card-front::after {
+            content: '✦';
+            font-size: 1.5rem;
+            opacity: 0.8;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .game-card-wrapper:hover .game-card-front {
+            border-color: var(--border-gold);
+            box-shadow: 0 0 15px var(--accent-gold-glow);
+            transform: scale(1.03);
+        }
+
+        .game-card-back {
+            background: radial-gradient(circle, hsla(265, 40%, 18%, 0.95) 0%, hsla(240, 25%, 10%, 0.95) 100%);
+            transform: rotateY(180deg);
+            font-size: 2.2rem;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+
+        .game-card-wrapper.matched .game-card-back {
+            border-color: var(--border-active);
+            box-shadow: 0 0 15px var(--primary-glow);
+            animation: matched-pulse 0.6s ease-out;
+        }
+
+        @keyframes matched-pulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        /* Leaderboard styling */
+        .leaderboard-section {
+            margin-top: 3rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .leaderboard-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .leaderboard-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .leaderboard-table tr:hover td {
+            color: var(--accent-gold);
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .rank-gold { color: var(--accent-gold); font-weight: bold; }
+        .rank-silver { color: #cbd5e1; font-weight: bold; }
+        .rank-bronze { color: #b45309; font-weight: bold; }
+
+        /* Victory modal */
+        .victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 10, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fade-in-up 0.4s ease-out;
+        }
+
+        .victory-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 0 30px var(--accent-gold-glow);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .victory-title {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px var(--accent-gold-glow);
+        }
+
+        .victory-stats {
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .victory-rank-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 8px var(--primary-glow);
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-overlay"></div>
+    <div class="nebula-overlay"></div>
+
+    <main class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <a href="/" class="home-link">← ゲートウェイに戻る</a>
+            <div class="header-logo" aria-hidden="true">✦</div>
+            <h1 class="app-title">COSMIC MEMORY</h1>
+            <p class="app-subtitle">宇宙を揃え、あなたの記憶の深度を測る</p>
+        </header>
+
+        <!-- Main Game Panel -->
+        <section class="card glass-card">
+            <div class="game-controls">
+                <div class="player-name-container">
+                    <label for="player-name" class="input-label" style="margin-bottom: 0;">占い師の名:</label>
+                    <input type="text" id="player-name" class="player-name-input" placeholder="アストロ" value="アストロ" maxlength="10">
+                </div>
+                
+                <div class="game-status-bar">
+                    <div>手番: <span id="game-turns" class="status-val">0</span></div>
+                    <div>時間: <span id="game-timer" class="status-val">00:00</span></div>
+                </div>
+            </div>
+
+            <!-- Card Grid (16 Cards) -->
+            <div class="game-grid" id="card-grid">
+                <!-- Dynamically generated in JS -->
+            </div>
+
+            <button type="button" class="submit-btn" id="start-button" onclick="startGame()">
+                <span class="btn-text">新たな記憶を呼び覚ます</span>
+                <span class="btn-glow"></span>
+            </button>
+        </section>
+
+        <!-- Leaderboard -->
+        <section class="leaderboard-section">
+            <h3 class="leaderboard-title">🪐 天界の記憶の碑 (Top 10)</h3>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%">順位</th>
+                        <th style="width: 45%">名</th>
+                        <th style="width: 20%">手数</th>
+                        <th style="width: 20%">時間</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <!-- Loaded via API -->
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted);">天体の記録を読み込んでいます...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Victory Overlay (Modal) -->
+    <div class="victory-overlay" id="victory-modal" style="display: none;">
+        <div class="victory-card">
+            <div class="header-logo">✦</div>
+            <h2 class="victory-title">CELESTIAL ALIGNMENT</h2>
+            <p style="color: var(--text-muted);">全ての天体が正しく揃いました！</p>
+            
+            <div class="victory-stats">
+                手番: <span id="victory-turns" style="color: var(--accent-gold); font-weight: bold;">0</span>回 | 
+                時間: <span id="victory-time" style="color: var(--accent-gold); font-weight: bold;">0</span>秒
+            </div>
+
+            <div class="victory-rank-title" id="victory-rank-name">ランク: 星座の守護者</div>
+
+            <button type="button" class="submit-btn" onclick="closeVictoryAndReset()">
+                <span class="btn-text">もう一度宇宙を紡ぐ</span>
+            </button>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>© 2026 Cosmic Memory. Designed for mental clarity.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

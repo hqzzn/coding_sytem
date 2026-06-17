@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="今日のあなたの運勢を占う、神秘的で洗練されたWebアプリケーション。星座と名前から本日の総合運・恋愛運・仕事運・金運をお届けします。">
+    <title>星の託宣 - 今日の運勢占い</title>
+    <!-- Google Fonts: Cinzel (mystical serif) and Noto Sans JP (clean Japanese) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background Animated Stars & Nebula (via CSS) -->
+    <div class="stars-overlay"></div>
+    <div class="nebula-overlay"></div>
+
+    <main class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <a href="/" class="home-link">← ゲートウェイに戻る</a>
+            <div class="header-logo" aria-hidden="true">✦</div>
+            <h1 class="app-title">ORACLE OF DESTINY</h1>
+            <p class="app-subtitle">星たちが紡ぐ、今日のあなたの運勢</p>
+        </header>
+
+        <!-- Main Interactive Form Section -->
+        <section class="card glass-card active" id="input-section">
+            <h2 class="section-title">あなたの情報を入力</h2>
+            
+            <form id="fortune-form" onsubmit="getFortune(event)">
+                <!-- Name Input -->
+                <div class="input-group">
+                    <label for="user-name" class="input-label">お名前（ニックネーム可）</label>
+                    <input type="text" id="user-name" placeholder="例: アリス" autocomplete="off" maxlength="15">
+                </div>
+
+                <!-- Zodiac Sign Selection (Grid) -->
+                <div class="zodiac-section">
+                    <span class="input-label">星座を選択してください</span>
+                    <div class="zodiac-grid">
+                        <button type="button" class="zodiac-card" data-zodiac="aries" id="zodiac-aries">
+                            <span class="zodiac-symbol">♈</span>
+                            <span class="zodiac-name">牡羊座</span>
+                            <span class="zodiac-date">3.21 - 4.19</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="taurus" id="zodiac-taurus">
+                            <span class="zodiac-symbol">♉</span>
+                            <span class="zodiac-name">牡牛座</span>
+                            <span class="zodiac-date">4.20 - 5.20</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="gemini" id="zodiac-gemini">
+                            <span class="zodiac-symbol">♊</span>
+                            <span class="zodiac-name">双子座</span>
+                            <span class="zodiac-date">5.21 - 6.21</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="cancer" id="zodiac-cancer">
+                            <span class="zodiac-symbol">♋</span>
+                            <span class="zodiac-name">蟹座</span>
+                            <span class="zodiac-date">6.22 - 7.22</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="leo" id="zodiac-leo">
+                            <span class="zodiac-symbol">♌</span>
+                            <span class="zodiac-name">獅子座</span>
+                            <span class="zodiac-date">7.23 - 8.22</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="virgo" id="zodiac-virgo">
+                            <span class="zodiac-symbol">♍</span>
+                            <span class="zodiac-name">乙女座</span>
+                            <span class="zodiac-date">8.23 - 9.22</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="libra" id="zodiac-libra">
+                            <span class="zodiac-symbol">♎</span>
+                            <span class="zodiac-name">天秤座</span>
+                            <span class="zodiac-date">9.23 - 10.23</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="scorpio" id="zodiac-scorpio">
+                            <span class="zodiac-symbol">♏</span>
+                            <span class="zodiac-name">蠍座</span>
+                            <span class="zodiac-date">10.24 - 11.22</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="sagittarius" id="zodiac-sagittarius">
+                            <span class="zodiac-symbol">♐</span>
+                            <span class="zodiac-name">射手座</span>
+                            <span class="zodiac-date">11.23 - 12.21</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="capricorn" id="zodiac-capricorn">
+                            <span class="zodiac-symbol">♑</span>
+                            <span class="zodiac-name">山羊座</span>
+                            <span class="zodiac-date">12.22 - 1.19</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="aquarius" id="zodiac-aquarius">
+                            <span class="zodiac-symbol">♒</span>
+                            <span class="zodiac-name">水瓶座</span>
+                            <span class="zodiac-date">1.20 - 2.18</span>
+                        </button>
+                        <button type="button" class="zodiac-card" data-zodiac="pisces" id="zodiac-pisces">
+                            <span class="zodiac-symbol">♓</span>
+                            <span class="zodiac-name">魚座</span>
+                            <span class="zodiac-date">2.19 - 3.20</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" id="submit-button" disabled>
+                    <span class="btn-text">運命のカードを引く</span>
+                    <span class="btn-glow"></span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Loading / Divination Ritual Section -->
+        <section class="loading-container" id="loading-section" aria-hidden="true" style="display: none;">
+            <div class="loader-globe">
+                <div class="globe-inner"></div>
+                <div class="globe-ring"></div>
+            </div>
+            <p class="loading-text">星たちに問いかけています...</p>
+        </section>
+
+        <!-- Fortune Result Section -->
+        <section class="card glass-card result-card" id="result-section" aria-hidden="true" style="display: none;">
+            <div class="result-header">
+                <div class="result-meta">
+                    <span id="res-date" class="res-date-tag">YYYY-MM-DD</span>
+                    <span id="res-name-zodiac" class="res-user-tag">ゲスト / 牡羊座</span>
+                </div>
+                <button type="button" class="back-btn" id="back-button" onclick="resetApp()">もう一度占う ↺</button>
+            </div>
+
+            <hr class="divider">
+
+            <div class="result-body">
+                <div class="fortune-rank-wrapper">
+                    <h3 class="fortune-label">今日の運勢</h3>
+                    <div id="res-fortune" class="fortune-rank">大吉</div>
+                </div>
+
+                <!-- Description -->
+                <p id="res-description" class="fortune-description">
+                    ここに運勢の詳細な解説文が表示されます。
+                </p>
+
+                <!-- Ratings Grid -->
+                <div class="ratings-grid">
+                    <div class="rating-item">
+                        <span class="rating-label">💘 恋愛運</span>
+                        <div class="rating-stars" id="res-love-stars"></div>
+                    </div>
+                    <div class="rating-item">
+                        <span class="rating-label">💼 仕事運</span>
+                        <div class="rating-stars" id="res-work-stars"></div>
+                    </div>
+                    <div class="rating-item">
+                        <span class="rating-label">🪙 金運</span>
+                        <div class="rating-stars" id="res-money-stars"></div>
+                    </div>
+                </div>
+
+                <!-- Lucky Guide -->
+                <div class="lucky-guide">
+                    <div class="lucky-box">
+                        <span class="lucky-title">🔮 ラッキーアイテム</span>
+                        <span id="res-lucky-item" class="lucky-value">ハーブティー</span>
+                    </div>
+                    <div class="lucky-box">
+                        <span class="lucky-title">🎨 ラッキーカラー</span>
+                        <span id="res-lucky-color" class="lucky-value">ロイヤルブルー</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>© 2026 Oracle of Destiny. Designed for inner harmony.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
